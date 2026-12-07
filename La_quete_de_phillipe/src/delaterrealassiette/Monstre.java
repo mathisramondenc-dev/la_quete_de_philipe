@@ -21,19 +21,38 @@ public class Monstre extends Entite {
     private final int vitesse;
     private final int degats;
     private int delaiAvantDegats;
+    
+    private final boolean vole;
+    private static final int DISTANCE_VOL = 320;  // pixels parcourus avant de faire demi-tour
+    private static final int PAUSE_VOL = 50;      // tics d'attente à chaque bout
+    private int distanceParcourue;
+    private int pauseRestante;
+    
+    private static final int PAUSE_SAUT = 20;   // tics d'attente au sol entre deux bonds
+    private final int forceSaut;
+    private int pauseSaut;
 
     /**
      * @param vitesse pixels parcourus par tick
      * @param degats points de vie retirés au joueur à chaque contact
      * @param hitbox {largeur, hauteur} en pixels
      */
+    
     public Monstre(Map map, int positionX, int positionY, int vitesse, int degats,
-            int[] hitbox, String cheminImage) {
+        int[] hitbox, String cheminImage, boolean vole) {
+    this(map, positionX, positionY, vitesse, degats, hitbox, cheminImage, vole, 0);
+    }
+    
+   
+    public Monstre(Map map, int positionX, int positionY, int vitesse, int degats,
+            int[] hitbox, String cheminImage, boolean vole, int forceSaut) {
         super(map, positionX, positionY);
         this.vitesse = vitesse;
         this.degats = degats;
         this.hitbox = hitbox;
         this.cheminImage = cheminImage;
+        this.vole = vole;
+        this.forceSaut = forceSaut;
         chargerImage(cheminImage);
     }
 
@@ -45,7 +64,7 @@ public class Monstre extends Entite {
     /** Les monstres ne sautent pas. */
     @Override
     public int getForceSaut() {
-        return 0;
+        return forceSaut;
     }
 
     /**
@@ -61,6 +80,77 @@ public class Monstre extends Entite {
         }
         return false;
     }
+    
+    /* ________________________________________________________________
+ * ACTION : Vole sans gravité : patrouille en vague.
+ * ________________________________________________________________ */
+    private void voler() {
+        vitesseX = 0;
+        vitesseY = 0;                                   // altitude constante, jamais de gravité
+
+        if (pauseRestante > 0) {
+            pauseRestante--;                            // attend à un bout du trajet
+        } else {
+            int sens = isRegardeVersLaGauche() ? -1 : 1;
+            int xMax = map.getLargeurPixels() - hitbox[0];
+
+        // déplacement direct : volontairement sans collision avec les tuiles
+            positionX = Math.max(0, Math.min(xMax, positionX + sens * vitesse));
+            distanceParcourue += vitesse;
+
+            boolean auBord = positionX == 0 || positionX == xMax;
+            if (auBord || distanceParcourue >= DISTANCE_VOL) {
+                definirOrientationGauche(!isRegardeVersLaGauche());
+                distanceParcourue = 0;
+                pauseRestante = PAUSE_VOL;
+            }
+        }
+
+        if (delaiAvantDegats > 0) {
+            delaiAvantDegats--;
+        }
+    }
+    
+    
+    /* ACTION : Avance par bonds : attend au sol, saute dans sa direction,
+ *          et fait demi-tour dès qu'un mur le bloque ou qu'un trou
+ *          l'attend à l'atterrissage. */
+    private void sauter() {
+        boolean auSol = estAuSol();
+
+        if (auSol && pauseSaut > 0) {
+            pauseSaut--;                       // immobile entre deux bonds
+            vitesseX = 0;
+            vitesseY = 0;
+        } else {
+            if (auSol) {
+            // portée approximative d'un bond : vitesse x ~7 tics de vol
+                int portee = vitesse * 7;
+                int sens = isRegardeVersLaGauche() ? -1 : 1;
+                int xAtterrissage = sens > 0
+                        ? positionX + hitbox[0] - 1 + portee : positionX - portee;
+                if (!solAtteignable(xAtterrissage)) {
+                    definirOrientationGauche(sens > 0);   // trou devant : demi-tour
+                }
+                vitesseY = forceSaut;                     // décollage
+                pauseSaut = PAUSE_SAUT;
+            } else {
+                vitesseY = Math.max(vitesseY + gravite, vitesseYMin);
+            }
+
+            vitesseX = (isRegardeVersLaGauche() ? -1 : 1) * vitesse;
+            deplacer();
+
+            if (vitesseX == 0) {               // mur touché en plein bond
+                definirOrientationGauche(!isRegardeVersLaGauche());
+            }
+        }
+
+        if (delaiAvantDegats > 0) {
+            delaiAvantDegats--;
+        }
+    }
+
 
     /**
      * Tick de patrouille : regarde le bord avant, fait demi-tour devant un
@@ -70,6 +160,16 @@ public class Monstre extends Entite {
      */
     @Override
     public void mettreAJour() {
+        if (forceSaut > 0) {
+        sauter();
+        return;
+        }
+        
+        if (vole) {
+        voler();
+        return;
+        }
+
         int direction = isRegardeVersLaGauche() ? -1 : 1;
         boolean estAuSol = estAuSol();
         int xAvant = direction > 0
@@ -113,6 +213,18 @@ public class Monstre extends Entite {
      */
     public static Monstre creerRat(Map carte, int positionX, int positionY) {
         return new Monstre(carte, positionX, positionY, 2, 8,
-                new int[]{32, 24}, "images/sprites/rat.png");
+                new int[]{21, 17}, "images/sprites/Rat_v1.png", false);
     }
+    
+    public static Monstre creerPigeon(Map carte, int positionX, int positionY) {
+        return new Monstre(carte, positionX, positionY, 10, 10,
+            new int[]{14, 12}, "images/sprites/pigeon.png", true);
+}
+    
+    public static Monstre creerCriquet(Map carte, int positionX, int positionY) {
+    return new Monstre(carte, positionX, positionY, 4, 8,
+            new int[]{23, 16}, "images/sprites/criquet.png", false, 12);
+    }
+    
+    
 }
