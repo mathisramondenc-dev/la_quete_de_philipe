@@ -15,7 +15,7 @@ package delaterrealassiette;
  * hitbox, sprite) créés par des méthodes de fabrique comme creerRat().
  */
 public class Monstre extends Entite {
-    private static final int delaiEntreDegats = 60;
+    private static final int delaiEntreDegats = 25;
     /** Hauteur de chute maximale que le monstre accepte avant de faire demi-tour. */
     private static final int CHUTE_MAX = 96;
     private final int vitesse;
@@ -212,17 +212,17 @@ public class Monstre extends Entite {
      * @param positionX position en pixels (déjà convertie depuis les tuiles par Map)
      */
     public static Monstre creerRat(Map carte, int positionX, int positionY) {
-        return new Monstre(carte, positionX, positionY, 2, 8,
+        return new Monstre(carte, positionX, positionY, 3, 15,
                 new int[]{21, 17}, "images/sprites/Rat_v1.png", false);
     }
     
     public static Monstre creerPigeon(Map carte, int positionX, int positionY) {
-        return new Monstre(carte, positionX, positionY, 10, 10,
+        return new Monstre(carte, positionX, positionY, 6, 12,
             new int[]{14, 12}, "images/sprites/pigeon.png", true);
 }
     
     public static Monstre creerCriquet(Map carte, int positionX, int positionY) {
-    return new Monstre(carte, positionX, positionY, 4, 8,
+    return new Monstre(carte, positionX, positionY, 4, 20,
             new int[]{23, 16}, "images/sprites/criquet.png", false, 12);
     }
     

@@ -56,7 +56,7 @@ public class Joueur extends Entite {
     private boolean soinDemande;
     private int tempsRechargeSoin;
     /** Durée de recharge du soin de Maite, en ticks. */
-    private static final int dureeRechargeSoin = 375;
+    private static final int dureeRechargeSoin = 500;
 
     /**
      * Crée le joueur avec ses quatre chefs ; Etchebest est incarné au départ.
@@ -74,7 +74,7 @@ public class Joueur extends Entite {
                 new int[]{28, 60}, "images/sprites/lignac.png");
         tarayre = new Avatar("Tarayre", 8, 30,
                 new int[]{18, 30}, "images/sprites/tarayre.png");
-        maite = new Avatar("Maite", 6, 30,
+        maite = new Avatar("Maite", 5, 30,
                 new int[]{32, 64}, "images/sprites/maite.png");
 
         avatarActuel = etchebest;

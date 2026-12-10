@@ -197,7 +197,7 @@ public class Jeu {
      * n'est soigné.
      */
     private void appliquerSoinMaite() {
-        int soin = joueur.getPointsDeVieMax() / 5;
+        int soin = joueur.getPointsDeVieMax()*15 / 100;
         for (Entite entite : entites) {
             if (!(entite instanceof Joueur)) {
                 continue;
