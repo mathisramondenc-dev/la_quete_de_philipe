@@ -137,7 +137,7 @@ public class Jeu {
                 if (levier.estAProximite(joueur)) {
                     levier.basculer();
                     leviersModifies.computeIfAbsent(numeroNiveau, k -> new HashMap<>())
-                            .put(levier.getIdMecanisme(), levier.isActive());
+                            .put(levier.getIdMecanisme(), levier.estActive());
                     break;
                 }
             }
@@ -172,7 +172,7 @@ public class Jeu {
 
         // Ramassage des ingrédients (noté aussi pour la synchronisation)
         for (Ingredient ingredient : ingredients) {
-            if (!ingredient.isActif()) {
+            if (!ingredient.estActif()) {
                 continue;
             }
             for (Entite entite : entites) {
@@ -415,25 +415,25 @@ public class Jeu {
     private void appliquerEtatsRecus() {
         if (!etatMultijoueurEnAttente || niveauEtatsRecus != numeroNiveau) return;
         etatMultijoueurEnAttente = false;
-        int nbLeviers = 0;
+        int nombreLeviers = 0;
         for (Levier levier : carte.getLeviers()) {
             Boolean actif = leviersRecus.get(levier.getIdMecanisme());
             if (actif != null) {
                 levier.definirActif(actif);
-                nbLeviers++;
+                nombreLeviers++;
             }
         }
-        int nbIngredients = 0;
+        int nombreIngredients = 0;
         for (Ingredient ingredient : ingredients) {
-            if (ingredient.isActif()
+            if (ingredient.estActif()
                     && ingredientsRecus.contains(ingredient.getIdentifiantMultijoueur())) {
                 ingredient.interagir(joueur);
                 inventaireRecette.ajouter(ingredient.getTypeIngredient());
-                nbIngredients++;
+                nombreIngredients++;
             }
         }
         if (LOG_SYNC) System.out.println("[SYNC] État appliqué niveau_id=" + numeroNiveau
-                + ": leviers=" + nbLeviers + ", ingrédients=" + nbIngredients);
+                + ": leviers=" + nombreLeviers + ", ingrédients=" + nombreIngredients);
     }
 
     // ----- Accesseurs -----
@@ -461,7 +461,7 @@ public class Jeu {
     /** Dessine les ingrédients pas encore ramassés (même conversion de repère que rendu()). */
     public void dessinerIngredients(Graphics2D contexte) {
         for (Ingredient ingredient : ingredients) {
-            if (!ingredient.isActif()) {
+            if (!ingredient.estActif()) {
                 continue;
             }
             int yEcran = carte.getHauteurPixels() - ingredient.getPositionY()
@@ -471,7 +471,7 @@ public class Jeu {
     }
 
     /** @return true une fois le dernier niveau terminé */
-    public boolean isVictoire() {
+    public boolean estVictoire() {
         return victoire;
     }
 

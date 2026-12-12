@@ -81,9 +81,7 @@ public class Monstre extends Entite {
         return false;
     }
     
-    /* ________________________________________________________________
- * ACTION : Vole sans gravité : patrouille en vague.
- * ________________________________________________________________ */
+    /** Vole sans gravité : patrouille en vague à altitude constante. */
     private void voler() {
         vitesseX = 0;
         vitesseY = 0;                                   // altitude constante, jamais de gravité
@@ -91,7 +89,7 @@ public class Monstre extends Entite {
         if (pauseRestante > 0) {
             pauseRestante--;                            // attend à un bout du trajet
         } else {
-            int sens = isRegardeVersLaGauche() ? -1 : 1;
+            int sens = regardeVersLaGauche() ? -1 : 1;
             int xMax = map.getLargeurPixels() - hitbox[0];
 
         // déplacement direct : volontairement sans collision avec les tuiles
@@ -100,7 +98,7 @@ public class Monstre extends Entite {
 
             boolean auBord = positionX == 0 || positionX == xMax;
             if (auBord || distanceParcourue >= DISTANCE_VOL) {
-                definirOrientationGauche(!isRegardeVersLaGauche());
+                definirOrientationGauche(!regardeVersLaGauche());
                 distanceParcourue = 0;
                 pauseRestante = PAUSE_VOL;
             }
@@ -110,11 +108,10 @@ public class Monstre extends Entite {
             delaiAvantDegats--;
         }
     }
-    
-    
-    /* ACTION : Avance par bonds : attend au sol, saute dans sa direction,
- *          et fait demi-tour dès qu'un mur le bloque ou qu'un trou
- *          l'attend à l'atterrissage. */
+    /**
+     * Avance par bonds : attend au sol, saute dans sa direction et fait
+     * demi-tour dès qu'un mur le bloque ou qu'un trou l'attend à l'atterrissage.
+     */
     private void sauter() {
         boolean auSol = estAuSol();
 
@@ -126,7 +123,7 @@ public class Monstre extends Entite {
             if (auSol) {
             // portée approximative d'un bond : vitesse x ~7 tics de vol
                 int portee = vitesse * 7;
-                int sens = isRegardeVersLaGauche() ? -1 : 1;
+                int sens = regardeVersLaGauche() ? -1 : 1;
                 int xAtterrissage = sens > 0
                         ? positionX + hitbox[0] - 1 + portee : positionX - portee;
                 if (!solAtteignable(xAtterrissage)) {
@@ -138,11 +135,11 @@ public class Monstre extends Entite {
                 vitesseY = Math.max(vitesseY + gravite, vitesseYMin);
             }
 
-            vitesseX = (isRegardeVersLaGauche() ? -1 : 1) * vitesse;
+            vitesseX = (regardeVersLaGauche() ? -1 : 1) * vitesse;
             deplacer();
 
             if (vitesseX == 0) {               // mur touché en plein bond
-                definirOrientationGauche(!isRegardeVersLaGauche());
+                definirOrientationGauche(!regardeVersLaGauche());
             }
         }
 
@@ -170,7 +167,7 @@ public class Monstre extends Entite {
         return;
         }
 
-        int direction = isRegardeVersLaGauche() ? -1 : 1;
+        int direction = regardeVersLaGauche() ? -1 : 1;
         boolean estAuSol = estAuSol();
         int xAvant = direction > 0
                 ? positionX + hitbox[0] - 1 + vitesse : positionX - vitesse;
@@ -191,7 +188,7 @@ public class Monstre extends Entite {
 
         deplacer();
         if (vitesseX == 0) {
-            definirOrientationGauche(!isRegardeVersLaGauche());
+            definirOrientationGauche(!regardeVersLaGauche());
         }
         if (delaiAvantDegats > 0) {
             delaiAvantDegats--;

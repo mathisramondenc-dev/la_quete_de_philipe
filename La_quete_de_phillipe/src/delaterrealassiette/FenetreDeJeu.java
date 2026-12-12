@@ -333,7 +333,7 @@ public class FenetreDeJeu extends Fenetre implements ActionListener {
             jeu.rendu(contexte);
             ecranTransition.dessiner(contexte, LARGEUR_JEU, HAUTEUR_JEU);
         } else if (jeu != null) {
-            if (!jeu.isVictoire()) {
+            if (!jeu.estVictoire()) {
                 jeu.miseAJour(etatBoutons);
                 verifierMortDuJoueur();
                 if (verifierChangementDeNiveau()) {
@@ -342,7 +342,7 @@ public class FenetreDeJeu extends Fenetre implements ActionListener {
                     return;
                 }
             }
-            if (jeu.isVictoire()) {
+            if (jeu.estVictoire()) {
                 sonNiveau.jouer();
                 timer.stop();
                 dessinerVictoire();
