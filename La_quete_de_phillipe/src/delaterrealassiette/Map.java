@@ -90,14 +90,14 @@ public class Map {
 
             // ===== Grille du décor =====
             decor = new int[hauteur][largeur];
-            int i = 0;
-            while (i < hauteur) {
+            int ligneDecor = 0;
+            while (ligneDecor < hauteur) {
                 String ligne = fichier.readLine();
                 String[] champs = ligne.trim().split("\\s+");
-                for (int j = 0; j < largeur; j++) {
-                    decor[i][j] = Integer.parseInt(champs[j]);
+                for (int colonneDecor = 0; colonneDecor < largeur; colonneDecor++) {
+                    decor[ligneDecor][colonneDecor] = Integer.parseInt(champs[colonneDecor]);
                 }
-                i++;
+                ligneDecor++;
             }
 
             // ===== Sections d'objets =====
@@ -239,8 +239,8 @@ public class Map {
                 fond = ImageIO.read(new File(CHEMIN_FOND));
             }
 
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (IOException exception) {
+            exception.printStackTrace();
         }
     }
 
@@ -402,7 +402,7 @@ public class Map {
             return false;
         }
 
-        caisse.setPositionX(prochainePositionX);
+        caisse.definirPositionX(prochainePositionX);
         return true;
     }
 
@@ -453,11 +453,11 @@ public class Map {
                 }
                 Levier levier = (Levier) objet;
                 if (levier.getIdMecanisme() == bloc.getIdMecanisme()) {
-                    actif = levier.isActive();
+                    actif = levier.estActive();
                     break;
                 }
             }
-            bloc.definirFermetureDemandee(bloc.isFermeeInitialement() != actif);
+            bloc.definirFermetureDemandee(bloc.estFermeeInitialement() != actif);
         }
 
         // Étape 2 : application, sans enfermer personne
@@ -527,20 +527,20 @@ public class Map {
         return hauteur * tailleTuile;
     }
 
-    /** @return numéro de la tuile ligne i (depuis le haut), colonne j */
-    public int getTuile(int i, int j) {
-        return decor[i][j];
+    /** @return numéro de la tuile à la ligne (depuis le haut) et à la colonne données */
+    public int getTuile(int ligneTuile, int colonneTuile) {
+        return decor[ligneTuile][colonneTuile];
     }
 
     /**
      * Change une tuile du décor et marque la carte comme modifiée pour que
      * GestionBDD la réexporte. Une case hors carte est ignorée.
      */
-    public void setTuile(int i, int j, int numero) {
-        if (i < 0 || i >= hauteur || j < 0 || j >= largeur || decor[i][j] == numero) {
+    public void definirTuile(int ligneTuile, int colonneTuile, int numero) {
+        if (ligneTuile < 0 || ligneTuile >= hauteur || colonneTuile < 0 || colonneTuile >= largeur || decor[ligneTuile][colonneTuile] == numero) {
             return;
         }
-        decor[i][j] = numero;
+        decor[ligneTuile][colonneTuile] = numero;
         modifie = true;
     }
 
@@ -556,14 +556,14 @@ public class Map {
 
     /** Découpe le tileset en carrés de tailleTuile, numérotés de gauche à droite puis ligne par ligne. */
     private void decouperTileset(BufferedImage tileset) {
-        int nbColonnes = tileset.getWidth() / tailleTuile;
-        int nbLignes = tileset.getHeight() / tailleTuile;
-        tuiles = new BufferedImage[nbColonnes * nbLignes];
+        int nombreColonnes = tileset.getWidth() / tailleTuile;
+        int nombreLignes = tileset.getHeight() / tailleTuile;
+        tuiles = new BufferedImage[nombreColonnes * nombreLignes];
 
-        for (int i = 0; i < tuiles.length; i++) {
-            int x = (i % nbColonnes) * tailleTuile;
-            int y = (i / nbColonnes) * tailleTuile;
-            tuiles[i] = tileset.getSubimage(x, y, tailleTuile, tailleTuile);
+        for (int indiceTuile = 0; indiceTuile < tuiles.length; indiceTuile++) {
+            int x = (indiceTuile % nombreColonnes) * tailleTuile;
+            int y = (indiceTuile / nombreColonnes) * tailleTuile;
+            tuiles[indiceTuile] = tileset.getSubimage(x, y, tailleTuile, tailleTuile);
         }
     }
 
@@ -585,12 +585,12 @@ public class Map {
             return;
         }
 
-        for (int i = 0; i < hauteur; i++) {
-            for (int j = 0; j < largeur; j++) {
-                if (fond != null && decor[i][j] == TUILE_CIEL) {
+        for (int ligneTuile = 0; ligneTuile < hauteur; ligneTuile++) {
+            for (int colonneTuile = 0; colonneTuile < largeur; colonneTuile++) {
+                if (fond != null && decor[ligneTuile][colonneTuile] == TUILE_CIEL) {
                     continue;
                 }
-                contexte.drawImage(tuiles[decor[i][j]], j * tailleTuile, i * tailleTuile, null);
+                contexte.drawImage(tuiles[decor[ligneTuile][colonneTuile]], colonneTuile * tailleTuile, ligneTuile * tailleTuile, null);
             }
         }
     }
@@ -601,15 +601,15 @@ public class Map {
      * @return true si la case bloque. Hors carte : les côtés sont des murs
      *         invisibles, le haut et le bas sont vides.
      */
-    public boolean estSolide(int i, int j) {
-        if (j < 0 || j >= largeur) {
+    public boolean estSolide(int ligneTuile, int colonneTuile) {
+        if (colonneTuile < 0 || colonneTuile >= largeur) {
             return true;
         }
-        if (i < 0 || i >= hauteur) {
+        if (ligneTuile < 0 || ligneTuile >= hauteur) {
             return false;
         }
         for (int numero : TUILES_TRAVERSABLES) {
-            if (decor[i][j] == numero) {
+            if (decor[ligneTuile][colonneTuile] == numero) {
                 return false;
             }
         }
@@ -659,16 +659,16 @@ public class Map {
         int hitboxTuileHaut = Math.floorDiv(hitboxPixelHautDecor, tailleTuile);
         int hitboxTuileBas = Math.floorDiv(hitboxPixelBasDecor, tailleTuile);
 
-        for (int i = hitboxTuileHaut; i <= hitboxTuileBas; i++) {
-            for (int j = hitboxTuileGauche; j <= hitboxTuileDroite; j++) {
-                if (estSolide(i, j)) {
+        for (int ligneTuile = hitboxTuileHaut; ligneTuile <= hitboxTuileBas; ligneTuile++) {
+            for (int colonneTuile = hitboxTuileGauche; colonneTuile <= hitboxTuileDroite; colonneTuile++) {
+                if (estSolide(ligneTuile, colonneTuile)) {
                     return true;
                 }
             }
         }
 
         for (ObjetInteractif objet : objetsDecor) {
-            if (objet instanceof BlocPorte && objet.isCollisionJoueur()
+            if (objet instanceof BlocPorte && objet.aCollisionJoueur()
                     && objet.chevaucheRectangle(x, y, largeurHitbox, hauteurHitbox)) {
                 return true;
             }

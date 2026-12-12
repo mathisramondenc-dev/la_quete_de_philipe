@@ -33,7 +33,7 @@ public abstract class ObjetInteractif extends ElementDeJeu {
         this.collisionJoueur = collisionJoueur;
     }
 
-    public boolean isCollisionJoueur() {
+    public boolean aCollisionJoueur() {
         return collisionJoueur;
     }
 

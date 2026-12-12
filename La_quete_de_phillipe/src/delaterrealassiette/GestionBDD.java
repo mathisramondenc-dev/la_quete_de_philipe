@@ -141,7 +141,7 @@ public class GestionBDD {
             requete.setInt(1, ID_CARTE);
             try (ResultSet resultat = requete.executeQuery()) {
                 while (resultat.next()) {
-                    carte.setTuile(resultat.getInt("indice_ligne"), resultat.getInt("indice_colonne"),
+                    carte.definirTuile(resultat.getInt("indice_ligne"), resultat.getInt("indice_colonne"),
                             resultat.getInt("numero_tuile"));
                 }
             }

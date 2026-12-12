@@ -46,9 +46,9 @@ public class BlocPorte extends ObjetInteractif {
 
     public int getIdPorte() { return idPorte; }
 
-    public boolean isFermeeInitialement() { return fermeeInitialement; }
+    public boolean estFermeeInitialement() { return fermeeInitialement; }
 
-    public boolean isFermee() { return fermee; }
+    public boolean estFermee() { return fermee; }
 
     /** Enregistre l'état voulu par le levier ; il sera appliqué par definirFerme(). */
     public void definirFermetureDemandee(boolean demandee) { fermetureDemandee = demandee; }

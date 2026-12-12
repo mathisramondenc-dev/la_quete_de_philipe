@@ -201,20 +201,20 @@ public abstract class ElementDeJeu {
         this.positionY = positionY;
     }
 
-    public void setPositionX(int positionX) {
+    public void definirPositionX(int positionX) {
         this.positionX = positionX;
     }
 
-    public void setPositionY(int positionY) {
+    public void definirPositionY(int positionY) {
         this.positionY = positionY;
     }
 
     public int getPositionX() { return positionX; }
     public int getPositionY() { return positionY; }
-    public boolean isActif() { return estActif; }
+    public boolean estActif() { return estActif; }
     public void definirActif(boolean estActif) { this.estActif = estActif; }
     public void definirOrientationGauche(boolean regardeVersLaGauche) { this.regardeVersLaGauche = regardeVersLaGauche; }
-    public boolean isRegardeVersLaGauche() { return regardeVersLaGauche; }
+    public boolean regardeVersLaGauche() { return regardeVersLaGauche; }
     /** @return {largeur, hauteur} en pixels */
     public int[] getHitbox() { return hitbox; }
 

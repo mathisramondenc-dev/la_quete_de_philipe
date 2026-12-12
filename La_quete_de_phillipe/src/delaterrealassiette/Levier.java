@@ -35,7 +35,7 @@ public class Levier extends ObjetInteractif {
 
     public int getIdMecanisme() { return idMecanisme; }
 
-    public boolean isActive() { return estActive; }
+    public boolean estActive() { return estActive; }
 
     /** Impose l'état (utilisé pour appliquer l'état reçu en multijoueur). */
     public void definirActif(boolean actif) { estActive = actif; }
